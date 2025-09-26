@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Welcome, {{ user.username }}</h3>
+<p>Matric No: {{ user.matric_no }}</p>
+
+<div id="attendance-section">
+  <h5>Your Attendance Records</h5>
+  <table class="table table-striped" id="attendance-table">
+    <thead>
+      <tr>
+        <th>Course Code</th>
+        <th>Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  fetch(`/api/reports/student/{{ user.matric_no }}`, {
+    headers: { "Authorization": "Bearer {{ token }}" }
+  })
+  .then(res => res.json())
+  .then(data => {
+    let tbody = document.querySelector("#attendance-table tbody");
+    tbody.innerHTML = "";
+    data.attendance_records.forEach(rec => {
+      tbody.innerHTML += `<tr>
+        <td>${rec.course_code}</td>
+        <td>${rec.date}</td>
+        <td>${rec.status}</td>
+      </tr>`;
+    });
+  })
+  .catch(err => console.error("Error fetching attendance:", err));
+});
+</script>
+{% endblock %}

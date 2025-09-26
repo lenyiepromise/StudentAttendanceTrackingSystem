@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Welcome, {{ user.username }}</h3>
+<p>You are logged in as <b>Admin</b>.</p>
+
+<div class="row">
+  <div class="col-md-6">
+    <label for="courseCode" class="form-label">Course Code</label>
+    <input type="text" class="form-control" id="courseCode" placeholder="e.g. CSC401">
+  </div>
+  <div class="col-md-6">
+    <label for="threshold" class="form-label">Threshold %</label>
+    <input type="number" class="form-control" id="threshold" value="75">
+  </div>
+</div>
+
+<button class="btn btn-primary mt-3" id="checkBtn">Check Low Attendance</button>
+
+<div id="report-section" class="mt-4" style="display:none;">
+  <h5>Students Below Threshold</h5>
+  <table class="table table-striped" id="lowAttendanceTable">
+    <thead>
+      <tr>
+        <th>Matric No</th>
+        <th>Name</th>
+        <th>Attendance %</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+document.getElementById("checkBtn").addEventListener("click", function() {
+  let courseCode = document.getElementById("courseCode").value.trim();
+  let threshold = document.getElementById("threshold").value.trim();
+  if (!courseCode) return alert("Enter course code");
+
+  fetch(`/api/reports/low_attendance/${courseCode}/${threshold}`, {
+    headers: { "Authorization": "Bearer {{ token }}" }
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("report-section").style.display = "block";
+    let tbody = document.querySelector("#lowAttendanceTable tbody");
+    tbody.innerHTML = "";
+    data.students_below_threshold.forEach(s => {
+      tbody.innerHTML += `<tr>
+        <td>${s.matric_no}</td>
+        <td>${s.name}</td>
+        <td>${s.attendance_percentage}%</td>
+      </tr>`;
+    });
+  });
+});
+</script>
+
+{% endblock %}

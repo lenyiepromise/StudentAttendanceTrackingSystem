@@ -1,0 +1,9 @@
+flask
+flask-sqlalchemy
+flask-migrate
+flask-jwt-extended
+bcrypt
+mysql-connector-python
+qrcode
+pyzbar
+opencv-python

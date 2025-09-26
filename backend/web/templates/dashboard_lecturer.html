@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Welcome, {{ user.username }}</h3>
+<p>You are logged in as <b>Lecturer</b>.</p>
+
+<div class="mb-3">
+  <label for="courseSelect" class="form-label">Select a Course:</label>
+  <select class="form-select" id="courseSelect"></select>
+</div>
+
+<div id="attendance-section" style="display:none;">
+  <h5>Course Attendance Summary</h5>
+  <table class="table table-bordered" id="attendance-table">
+    <thead>
+      <tr>
+        <th>Matric No</th>
+        <th>Name</th>
+        <th>Present</th>
+        <th>Total</th>
+        <th>Percentage</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Fetch lecturer's courses
+  fetch("/api/courses/my_courses", {
+    headers: { "Authorization": "Bearer {{ token }}" }
+  })
+  .then(res => res.json())
+  .then(data => {
+    let select = document.getElementById("courseSelect");
+    select.innerHTML = "<option value=''>-- Select a course --</option>";
+    data.forEach(c => {
+      select.innerHTML += `<option value="${c.course_code}">${c.course_code} - ${c.course_name}</option>`;
+    });
+
+    // When course is selected
+    select.addEventListener("change", function() {
+      let courseCode = this.value;
+      if (!courseCode) return;
+      fetch(`/api/reports/course/${courseCode}`, {
+        headers: { "Authorization": "Bearer {{ token }}" }
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("attendance-section").style.display = "block";
+        let tbody = document.querySelector("#attendance-table tbody");
+        tbody.innerHTML = "";
+        for (const [matric, stats] of Object.entries(data.attendance_summary)) {
+          tbody.innerHTML += `<tr>
+            <td>${matric}</td>
+            <td>${stats.name}</td>
+            <td>${stats.present}</td>
+            <td>${stats.total}</td>
+            <td>${stats.attendance_percentage}%</td>
+          </tr>`;
+        }
+      });
+    });
+  });
+});
+</script>
+
+{% endblock %}
